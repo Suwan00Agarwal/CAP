@@ -1,0 +1,24 @@
+Full Walkthrough: The "Green Corridor" Priority System
+Here is exactly how the Artificial Intelligence handles emergency vehicles and manipulates traffic flow behind the scenes:
+
+Step 1: Real-Time Detection
+An emergency vehicle (e.g., Ambulance Unit 7) is detected entering the grid. This happens via two integrated channels:
+
+IoT Telemetry: The ambulance's onboard GPS unit streams its coordinates (40.7160, -74.0040) directly to our FastAPI backend.
+Computer Vision (YOLOv8): Our AI processes traffic camera feeds. If it spots a flashing light or the shape of a fire truck, it instantly flags emergency_vehicle: true and publishes it to the high-speed Kafka Messaging Broker.
+Step 2: Route Prediction & Targeting
+The backend receives this blip and immediately feeds it into the Emergency Corridor Manager algorithm.
+
+The system calculates the ambulance's velocity and heading.
+It identifies the exact intersections the ambulance is about to cross (e.g., the Financial District Intersection).
+It calculates an Estimated Time of Arrival (ETA), such as 45 seconds.
+Step 3: Preemptive Signal Override
+Once the ETA drops below a critical threshold (e.g., 60 seconds), the system suspends normal operations for the targeted intersection and executes a Priority Override:
+
+Cross-Traffic Held: The system overrides the Deep Q-Network (DQN) AI that normally optimizes flow. It forces all conflicting cross-streets to turn RED.
+The Green Corridor: It forces the north/south corridor that the ambulance is traveling on to turn solid GREEN.
+On your Dashboard (Signals Tab): You can physically see the Financial District signal switch to "Green", while the timer state changes from a countdown to a blinking "Preempted (AI Hold)".
+Step 4: System Recovery
+The ambulance flies through the intersection without ever touching its brakes, reducing critical response times to zero wait.
+As soon as the CV cameras confirm the ambulance has cleared the intersection, the Priority Lock is released.
+Control is handed back to the Reinforcement Learning Agent, which immediately begins clearing the backlog of cross-traffic that was held during the emergency event!
